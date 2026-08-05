@@ -1,0 +1,887 @@
+<style>
+  :root {
+    --ground: #eef2f8;
+    --surface: #ffffff;
+    --surface-2: #e3e9f3;
+    --ink: #0f1a2c;
+    --ink-mute: #5b6780;
+    --border: #d3dcec;
+    --accent: #2f6fd6;
+    --accent-ink: #ffffff;
+    --accent-soft: #dfe9fb;
+    --up: #d1453a;
+    --up-soft: #fbe7e5;
+    --down: #12876a;
+    --down-soft: #e0f3ec;
+    --warn: #a06a12;
+    --warn-soft: #f7ecd6;
+    --shadow: rgba(15, 26, 44, 0.08);
+    --shadow-lg: rgba(15, 26, 44, 0.14);
+
+    --font-display: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+    --font-body: "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Yu Gothic", "Noto Sans JP", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0a1420; --surface: #101d30; --surface-2: #16233a;
+      --ink: #eef2f8; --ink-mute: #8b96ab; --border: #223252;
+      --accent: #5fa8ff; --accent-ink: #071322;
+      --accent-soft: #17273f; --up: #ff6b57; --up-soft: #2c1c1c;
+      --down: #33d3a0; --down-soft: #102a24; --warn: #f0b64c; --warn-soft: #2c2210;
+      --shadow: rgba(0, 0, 0, 0.45); --shadow-lg: rgba(0, 0, 0, 0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0a1420; --surface: #101d30; --surface-2: #16233a;
+    --ink: #eef2f8; --ink-mute: #8b96ab; --border: #223252;
+    --accent: #5fa8ff; --accent-ink: #071322;
+    --accent-soft: #17273f; --up: #ff6b57; --up-soft: #2c1c1c;
+    --down: #33d3a0; --down-soft: #102a24; --warn: #f0b64c; --warn-soft: #2c2210;
+    --shadow: rgba(0, 0, 0, 0.45); --shadow-lg: rgba(0, 0, 0, 0.6);
+  }
+  :root[data-theme="light"] {
+    --ground: #eef2f8; --surface: #ffffff; --surface-2: #e3e9f3;
+    --ink: #0f1a2c; --ink-mute: #5b6780; --border: #d3dcec;
+    --accent: #2f6fd6; --accent-ink: #ffffff;
+    --accent-soft: #dfe9fb; --up: #d1453a; --up-soft: #fbe7e5;
+    --down: #12876a; --down-soft: #e0f3ec; --warn: #a06a12; --warn-soft: #f7ecd6;
+    --shadow: rgba(15, 26, 44, 0.08); --shadow-lg: rgba(15, 26, 44, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+
+  .app { max-width: 1180px; margin: 0 auto; padding: 20px 24px 60px; display: flex; flex-direction: column; gap: 20px; }
+
+  .titlebar {
+    display: flex; align-items: center; gap: 8px; color: var(--ink-mute);
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 2px 2px 0;
+  }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+    border-radius: 9px; background: var(--surface); border: 1px solid var(--border);
+    box-shadow: 0 1px 2px var(--shadow);
+  }
+  .brand-text h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  .brand-text p { margin: 2px 0 0; font-size: 0.78rem; color: var(--ink-mute); }
+
+  .search-wrap { position: relative; width: min(360px, 100%); }
+  #search {
+    width: 100%; padding: 11px 14px; font: inherit; font-size: 0.88rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; outline: none;
+    box-shadow: 0 1px 2px var(--shadow); transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #search::placeholder { color: var(--ink-mute); }
+  #search:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .suggestions {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 12px 32px var(--shadow-lg);
+    max-height: 280px; overflow-y: auto; z-index: 20; padding: 4px;
+  }
+  .suggestions[hidden] { display: none; }
+  .sugg-item { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 0.85rem; }
+  .sugg-item .sc { font-family: var(--font-mono); color: var(--ink-mute); font-size: 0.76rem; min-width: 3.2em; }
+  .sugg-item:hover, .sugg-item.active { background: var(--accent-soft); }
+  .sugg-empty { padding: 10px; font-size: 0.82rem; color: var(--ink-mute); }
+
+  .stat-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat-tile {
+    flex: 0 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 13px; display: flex; align-items: baseline; gap: 7px; box-shadow: 0 1px 2px var(--shadow);
+  }
+  .stat-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 600; }
+  .stat-label { font-size: 0.7rem; color: var(--ink-mute); letter-spacing: 0.02em; }
+  .stat-tile.up .stat-num { color: var(--up); }
+  .stat-tile.down .stat-num { color: var(--down); }
+
+  .status-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 0.74rem; padding: 6px 13px;
+    border-radius: 999px; border: 1px solid var(--border); color: var(--ink-mute); background: var(--surface);
+  }
+  .chip.live { color: var(--accent); border-color: transparent; background: var(--accent-soft); }
+  .chip.warn { color: var(--warn); border-color: transparent; background: var(--warn-soft); }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+  @media (prefers-reduced-motion: no-preference) { .chip.live .dot { animation: pulseDot 1.7s ease-in-out infinite; } }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .poll-select {
+    font: inherit; font-size: 0.74rem; color: inherit; background: transparent;
+    border: none; outline: none; cursor: pointer; padding: 0 2px;
+  }
+  .poll-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .refresh-btn {
+    font: inherit; cursor: pointer; transition: background 0.15s ease, opacity 0.15s ease;
+  }
+  .refresh-btn:hover { background: var(--accent-soft); color: var(--accent); }
+  .refresh-btn:disabled { cursor: default; opacity: 0.6; }
+  .refresh-btn .spin { display: inline-block; }
+  .refresh-btn.spinning .spin { animation: spin 0.8s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .refresh-btn.spinning .spin { animation: none; } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }
+  .empty-state {
+    grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--ink-mute);
+    font-size: 0.88rem; border: 1px dashed var(--border); border-radius: 10px;
+  }
+
+  .card {
+    position: relative; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; padding: 15px 17px 13px;
+    box-shadow: 0 1px 2px var(--shadow); transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .card:hover {
+    box-shadow: 0 10px 26px var(--shadow-lg); transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .card[draggable="true"] { cursor: grab; }
+  .card.dragging { opacity: 0.45; cursor: grabbing; }
+  .card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+  .remove-btn {
+    position: absolute; top: 9px; right: 9px; width: 22px; height: 22px; border-radius: 7px;
+    border: none; background: transparent; color: var(--ink-mute); font-size: 0.72rem; cursor: pointer;
+    opacity: 0; transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .card:hover .remove-btn, .remove-btn:focus-visible { opacity: 1; }
+  .remove-btn:hover { background: var(--up-soft); color: var(--up); }
+  .remove-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; opacity: 1; }
+
+  .card-head { display: flex; align-items: center; gap: 8px; }
+  .ticker { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-mute); letter-spacing: 0.02em; }
+  .market-tag { font-size: 0.64rem; color: var(--ink-mute); background: var(--surface-2); border-radius: 5px; padding: 1px 6px; }
+  .name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin: 0; text-wrap: balance; letter-spacing: -0.005em; }
+
+  .price-row { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .price { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+  .price-unit { font-size: 0.72rem; color: var(--ink-mute); margin-left: -4px; }
+  .change-pill { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .change-pill.up { color: var(--up); background: var(--up-soft); }
+  .change-pill.down { color: var(--down); background: var(--down-soft); }
+  .change-pill.flat { color: var(--ink-mute); background: var(--surface-2); }
+
+  .range-tabs { position: relative; display: flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; }
+  .range-highlight {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(33.333% - 2px); border-radius: 999px;
+    background: var(--accent); box-shadow: 0 2px 6px var(--shadow);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .range-tab {
+    position: relative; z-index: 1; flex: 1; border: none; background: transparent; font-family: var(--font-mono);
+    font-size: 0.68rem; letter-spacing: 0.02em; padding: 5px 0; border-radius: 999px; color: var(--ink-mute); cursor: pointer;
+  }
+  .range-tab.active { color: var(--accent-ink); }
+  .range-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .chart-wrap { position: relative; }
+  canvas.spark { width: 100%; height: 58px; display: block; }
+  .chart-status {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; color: var(--ink-mute); pointer-events: none;
+  }
+  .chart-status:empty { display: none; }
+
+  .ohlc { margin: 1px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; }
+  .ohlc div { display: flex; flex-direction: column; gap: 1px; }
+  .ohlc dt { font-size: 0.63rem; color: var(--ink-mute); letter-spacing: 0.02em; }
+  .ohlc dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.75rem; }
+
+  .card-foot { font-size: 0.67rem; color: var(--ink-mute); }
+
+  @keyframes flashUp { from { background: var(--up-soft); } to { background: transparent; } }
+  @keyframes flashDown { from { background: var(--down-soft); } to { background: transparent; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .card.flash-up { animation: flashUp 900ms ease-out; }
+    .card.flash-down { animation: flashDown 900ms ease-out; }
+  }
+
+  @media (max-width: 520px) { .search-wrap { width: 100%; } }
+</style>
+
+<div class="app">
+  <div class="titlebar">マイ銘柄ボード — デスクトップ版</div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="6" y1="2.5" x2="6" y2="8" stroke="var(--accent)" stroke-width="1.6"/>
+          <rect x="4" y="8" width="4" height="7" rx="1" fill="var(--accent)"/>
+          <line x1="6" y1="15" x2="6" y2="20.5" stroke="var(--accent)" stroke-width="1.6"/>
+          <line x1="13" y1="5.5" x2="13" y2="10" stroke="var(--accent)" stroke-width="1.6"/>
+          <rect x="11" y="10" width="4" height="5.5" rx="1" fill="var(--accent)"/>
+          <line x1="13" y1="15.5" x2="13" y2="18.5" stroke="var(--accent)" stroke-width="1.6"/>
+          <line x1="20" y1="1.5" x2="20" y2="7" stroke="var(--accent)" stroke-width="1.6"/>
+          <rect x="18" y="7" width="4" height="9" rx="1" fill="var(--accent)"/>
+          <line x1="20" y1="16" x2="20" y2="21.5" stroke="var(--accent)" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>マイ銘柄ボード</h1>
+        <p>登録銘柄の値動きダッシュボード</p>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="text" placeholder="銘柄名またはコードで検索して追加" autocomplete="off"
+        role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+      <div id="suggestions" class="suggestions" role="listbox" hidden></div>
+    </div>
+  </header>
+
+  <div class="stat-row">
+    <div class="stat-tile"><span class="stat-num" id="sumTotal">0</span><span class="stat-label">登録銘柄</span></div>
+    <div class="stat-tile up"><span class="stat-num" id="sumUp">0</span><span class="stat-label">値上がり</span></div>
+    <div class="stat-tile down"><span class="stat-num" id="sumDown">0</span><span class="stat-label">値下がり</span></div>
+  </div>
+
+  <div class="status-row">
+    <label class="chip live">
+      <span class="dot"></span>自動更新:
+      <select id="pollSelect" class="poll-select" aria-label="自動更新の間隔">
+        <option value="10000">10秒</option>
+        <option value="30000">30秒</option>
+        <option value="60000">1分</option>
+        <option value="300000">5分</option>
+        <option value="0">オフ</option>
+      </select>
+    </label>
+    <button id="refreshBtn" class="chip refresh-btn" type="button">
+      <span class="spin">⟳</span>今すぐ更新
+    </button>
+    <span class="chip warn"><span class="dot"></span>Yahoo Finance非公式データ・遅延あり</span>
+  </div>
+
+  <main id="grid" class="grid"></main>
+</div>
+
+<script src="stocks_data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var MOCK_STOCKS = window.ALL_STOCKS || [];
+  var DEFAULT_CODES = ["7203", "6758", "9984", "8306", "7974", "4063"];
+  var RANGES = [
+    { key: "1d", label: "1日" },
+    { key: "1w", label: "1週間" },
+    { key: "1m", label: "日足" }
+  ];
+  var DEFAULT_POLL_MS = 10000;
+  var POLL_MS = DEFAULT_POLL_MS;
+
+  var watchlist = [];
+  var gridEl = document.getElementById("grid");
+  var searchEl = document.getElementById("search");
+  var suggEl = document.getElementById("suggestions");
+  var sumTotalEl = document.getElementById("sumTotal");
+  var sumUpEl = document.getElementById("sumUp");
+  var sumDownEl = document.getElementById("sumDown");
+  var pollSelectEl = document.getElementById("pollSelect");
+  var refreshBtnEl = document.getElementById("refreshBtn");
+  var activeIndex = -1;
+  var pollTimer = null;
+  var refreshInFlight = false;
+
+  function findStock(code) { return watchlist.filter(function (s) { return s.code === code; })[0]; }
+
+  function makePlaceholder(def) {
+    return {
+      code: def.code, name: def.name, market: def.market,
+      current: null, open: null, high: null, low: null, volume: null,
+      series: [], rangeCache: {}, updatedAt: null,
+      loading: true, error: null
+    };
+  }
+
+  function applySnapshot(stock, snap) {
+    stock.loading = false;
+    if (!snap || !snap.ok) {
+      stock.error = (snap && snap.error) || "取得に失敗しました";
+      return;
+    }
+    stock.error = null;
+    stock.current = snap.current;
+    stock.open = snap.open;
+    stock.high = snap.high;
+    stock.low = snap.low;
+    stock.volume = snap.volume;
+    if (Array.isArray(snap.series) && snap.series.length > 0) {
+      stock.series = snap.series;
+      stock.rangeCache["1d"] = stock.series;
+    }
+    stock.updatedAt = snap.updatedAt ? new Date(snap.updatedAt * 1000) : new Date();
+  }
+
+  function fmtPrice(p) {
+    if (p == null) return "—";
+    return p.toLocaleString("ja-JP", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+  function fmtVolume(v) {
+    if (v == null) return "—";
+    return (v / 10000).toLocaleString("ja-JP", { maximumFractionDigits: 1 }) + "万株";
+  }
+  function fmtTime(d) {
+    if (!d) return "—";
+    return d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Tokyo" }) + " JST";
+  }
+  function fmtChange(diff, pct) {
+    var sign = diff > 0 ? "+" : "";
+    var arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "―";
+    return arrow + " " + sign + diff.toFixed(1) + " (" + sign + pct.toFixed(2) + "%)";
+  }
+
+  function computeStats(s) {
+    if (s.current == null || s.open == null) return null;
+    var diff = s.current - s.open;
+    var pct = s.open ? (diff / s.open) * 100 : 0;
+    return { current: s.current, open: s.open, high: s.high, low: s.low, diff: diff, pct: pct };
+  }
+
+  function scaleSetup(canvas) {
+    var ctx = canvas.getContext("2d");
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return null;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArea(canvas, values, colorVarName) {
+    if (!values || values.length < 2) return false;
+    var setup = scaleSetup(canvas);
+    if (!setup) return false;
+    var ctx = setup.ctx, w = setup.w, h = setup.h;
+    var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+    var pad = (max - min) * 0.18 || 1;
+    min -= pad; max += pad;
+    var color = getComputedStyle(canvas).getPropertyValue(colorVarName).trim();
+
+    var pts = values.map(function (v, i) {
+      var x = (i / (values.length - 1)) * w;
+      var y = h - ((v - min) / (max - min)) * h;
+      return [x, y];
+    });
+
+    var grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color + "38");
+    grad.addColorStop(1, color + "00");
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], h);
+    pts.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+    ctx.lineTo(pts[pts.length - 1][0], h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach(function (p, i) { i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    var last = pts[pts.length - 1];
+    ctx.beginPath();
+    ctx.arc(last[0], last[1], 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    return true;
+  }
+
+  function drawCandles(canvas, bars, upVarName, downVarName) {
+    if (!bars || bars.length < 2) return false;
+    var setup = scaleSetup(canvas);
+    if (!setup) return false;
+    var ctx = setup.ctx, w = setup.w, h = setup.h;
+    var lows = bars.map(function (b) { return b.low; });
+    var highs = bars.map(function (b) { return b.high; });
+    var min = Math.min.apply(null, lows), max = Math.max.apply(null, highs);
+    var pad = (max - min) * 0.12 || 1;
+    min -= pad; max += pad;
+    var upColor = getComputedStyle(canvas).getPropertyValue(upVarName).trim();
+    var downColor = getComputedStyle(canvas).getPropertyValue(downVarName).trim();
+
+    function y(v) { return h - ((v - min) / (max - min)) * h; }
+    var slot = w / bars.length;
+    var bodyW = Math.max(1.5, slot * 0.6);
+
+    bars.forEach(function (b, i) {
+      var x = i * slot + slot / 2;
+      var rising = b.close >= b.open;
+      var color = rising ? upColor : downColor;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y(b.high));
+      ctx.lineTo(x, y(b.low));
+      ctx.stroke();
+
+      var yo = y(b.open), yc = y(b.close);
+      var top = Math.min(yo, yc);
+      var height = Math.max(1, Math.abs(yc - yo));
+      ctx.fillStyle = color;
+      ctx.fillRect(x - bodyW / 2, top, bodyW, height);
+    });
+    return true;
+  }
+
+  function renderChart(card, s) {
+    var canvas = card.querySelector("canvas");
+    var statusEl = card.querySelector(".chart-status");
+    var range = card.dataset.range || "1d";
+    var ok = false;
+
+    if (s.loading) {
+      statusEl.textContent = "読み込み中…";
+      return;
+    }
+    if (range === "1d") {
+      var stats = computeStats(s);
+      ok = drawArea(canvas, s.series, stats && stats.diff < 0 ? "--down" : "--up");
+    } else if (range === "1w") {
+      var week = s.rangeCache["1w"];
+      var trend = week && week.length > 1 ? week[week.length - 1] - week[0] : 0;
+      ok = drawArea(canvas, week, trend < 0 ? "--down" : "--up");
+    } else {
+      ok = drawCandles(canvas, s.rangeCache["1m"], "--up", "--down");
+    }
+    statusEl.textContent = ok ? "" : (s.error ? "取得できませんでした" : "データがありません");
+  }
+
+  async function ensureRange(card, s, range) {
+    if (range === "1d" || s.rangeCache[range]) { renderChart(card, s); return; }
+    var statusEl = card.querySelector(".chart-status");
+    statusEl.textContent = "読み込み中…";
+    try {
+      var res = await window.pywebview.api.get_range(s.code, range);
+      if (res && res.ok) { s.rangeCache[range] = res.data; }
+    } catch (e) { /* leave cache empty, renderChart will show fallback text */ }
+    renderChart(card, s);
+  }
+
+  function buildCard(s) {
+    var stats = computeStats(s);
+    var dir = stats ? (stats.diff > 0 ? "up" : stats.diff < 0 ? "down" : "flat") : "flat";
+
+    var card = document.createElement("article");
+    card.className = "card";
+    card.dataset.code = s.code;
+    card.dataset.range = "1d";
+    card.draggable = true;
+
+    var tabsHtml = RANGES.map(function (r, i) {
+      return '<button class="range-tab' + (i === 0 ? " active" : "") + '" role="tab" aria-selected="' + (i === 0 ? "true" : "false") + '" data-range="' + r.key + '">' + r.label + '</button>';
+    }).join("");
+
+    var priceText = s.loading ? "読み込み中…" : (s.error ? "—" : fmtPrice(stats ? stats.current : s.current));
+    var changeText = s.loading ? "" : (s.error ? "取得エラー" : (stats ? fmtChange(stats.diff, stats.pct) : "―"));
+
+    card.innerHTML =
+      '<button class="remove-btn" title="' + s.name + 'をリストから削除" aria-label="' + s.name + 'を削除">✕</button>' +
+      '<div class="card-head"><span class="ticker">' + s.code + '</span><span class="market-tag">' + s.market + '</span></div>' +
+      '<h2 class="name">' + s.name + '</h2>' +
+      '<div class="price-row">' +
+        '<span class="price" data-role="price">' + priceText + '</span>' +
+        '<span class="price-unit">円</span>' +
+        '<span class="change-pill ' + dir + '" data-role="change">' + changeText + '</span>' +
+      '</div>' +
+      '<div class="range-tabs" role="tablist" aria-label="表示期間">' +
+        '<span class="range-highlight"></span>' + tabsHtml +
+      '</div>' +
+      '<div class="chart-wrap"><canvas class="spark"></canvas><span class="chart-status" data-role="chartStatus"></span></div>' +
+      '<dl class="ohlc">' +
+        '<div><dt>始値</dt><dd data-role="open">' + fmtPrice(s.open) + '</dd></div>' +
+        '<div><dt>高値</dt><dd data-role="high">' + fmtPrice(s.high) + '</dd></div>' +
+        '<div><dt>安値</dt><dd data-role="low">' + fmtPrice(s.low) + '</dd></div>' +
+        '<div><dt>出来高</dt><dd data-role="volume">' + fmtVolume(s.volume) + '</dd></div>' +
+      '</dl>' +
+      '<div class="card-foot"><span data-role="updated">更新 ' + fmtTime(s.updatedAt) + '</span></div>';
+
+    card.querySelector(".remove-btn").addEventListener("click", function () {
+      watchlist = watchlist.filter(function (x) { return x.code !== s.code; });
+      render();
+    });
+
+    card.addEventListener("dragstart", function (ev) {
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", s.code);
+      card.classList.add("dragging");
+    });
+    card.addEventListener("dragend", function () {
+      card.classList.remove("dragging");
+    });
+    card.addEventListener("dragover", function (ev) {
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = "move";
+      card.classList.add("drag-over");
+    });
+    card.addEventListener("dragleave", function () {
+      card.classList.remove("drag-over");
+    });
+    card.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+      card.classList.remove("drag-over");
+      var draggedCode = ev.dataTransfer.getData("text/plain");
+      reorderWatchlist(draggedCode, s.code);
+    });
+
+    var tabButtons = Array.prototype.slice.call(card.querySelectorAll(".range-tab"));
+    var highlight = card.querySelector(".range-highlight");
+    tabButtons.forEach(function (btn, i) {
+      btn.addEventListener("click", function () {
+        tabButtons.forEach(function (b) { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        highlight.style.transform = "translateX(" + (i * 100) + "%)";
+        card.dataset.range = btn.dataset.range;
+        ensureRange(card, s, btn.dataset.range);
+      });
+      btn.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          var next = Math.max(0, Math.min(tabButtons.length - 1, i + (ev.key === "ArrowRight" ? 1 : -1)));
+          tabButtons[next].focus();
+          tabButtons[next].click();
+        }
+      });
+    });
+
+    requestAnimationFrame(function () { renderChart(card, s); });
+    return card;
+  }
+
+  function reorderWatchlist(draggedCode, targetCode) {
+    if (!draggedCode || draggedCode === targetCode) return;
+    var fromIndex = -1, toIndex = -1;
+    watchlist.forEach(function (s, i) {
+      if (s.code === draggedCode) fromIndex = i;
+      if (s.code === targetCode) toIndex = i;
+    });
+    if (fromIndex === -1 || toIndex === -1) return;
+    var moved = watchlist.splice(fromIndex, 1)[0];
+    watchlist.splice(toIndex, 0, moved);
+    render();
+  }
+
+  function render() {
+    gridEl.innerHTML = "";
+    if (watchlist.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "銘柄が登録されていません。右上の検索から追加してください。";
+      gridEl.appendChild(empty);
+    } else {
+      watchlist.forEach(function (s) { gridEl.appendChild(buildCard(s)); });
+    }
+    updateSummary();
+    persistWatchlist();
+  }
+
+  function persistWatchlist() {
+    if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.save_watchlist) return;
+    var codes = watchlist.map(function (s) { return s.code; });
+    window.pywebview.api.save_watchlist(codes);
+  }
+
+  function updateSummary() {
+    var ups = 0, downs = 0;
+    watchlist.forEach(function (s) {
+      var stats = computeStats(s);
+      if (!stats) return;
+      if (stats.diff > 0) ups++; else if (stats.diff < 0) downs++;
+    });
+    sumTotalEl.textContent = watchlist.length;
+    sumUpEl.textContent = ups;
+    sumDownEl.textContent = downs;
+  }
+
+  function updateCardInPlace(card, s, prevCurrent) {
+    var stats = computeStats(s);
+    var dir = stats ? (stats.diff > 0 ? "up" : stats.diff < 0 ? "down" : "flat") : "flat";
+
+    card.querySelector('[data-role="price"]').textContent = s.error ? "—" : fmtPrice(stats ? stats.current : s.current);
+    var pill = card.querySelector('[data-role="change"]');
+    pill.className = "change-pill " + dir;
+    pill.textContent = s.error ? "取得エラー" : (stats ? fmtChange(stats.diff, stats.pct) : "―");
+    card.querySelector('[data-role="open"]').textContent = fmtPrice(s.open);
+    card.querySelector('[data-role="high"]').textContent = fmtPrice(s.high);
+    card.querySelector('[data-role="low"]').textContent = fmtPrice(s.low);
+    card.querySelector('[data-role="volume"]').textContent = fmtVolume(s.volume);
+    card.querySelector('[data-role="updated"]').textContent = "更新 " + fmtTime(s.updatedAt);
+    if ((card.dataset.range || "1d") === "1d") renderChart(card, s);
+
+    if (stats && prevCurrent != null && stats.current !== prevCurrent) {
+      card.classList.remove("flash-up", "flash-down");
+      void card.offsetWidth;
+      card.classList.add(stats.current > prevCurrent ? "flash-up" : "flash-down");
+    }
+  }
+
+  async function refreshAll() {
+    if (watchlist.length === 0) return;
+    var codes = watchlist.map(function (s) { return s.code; });
+    var prevValues = {};
+    watchlist.forEach(function (s) { prevValues[s.code] = s.current; });
+    try {
+      var res = await window.pywebview.api.get_snapshots(codes);
+      watchlist.forEach(function (s) {
+        applySnapshot(s, res[s.code]);
+        var card = gridEl.querySelector('[data-code="' + s.code + '"]');
+        if (card) updateCardInPlace(card, s, prevValues[s.code]);
+      });
+      updateSummary();
+    } catch (e) { /* network hiccup: keep showing last known values */ }
+  }
+
+  async function ensureInitialCharts() {
+    var needCharts = watchlist.filter(function (s) {
+      return !Array.isArray(s.series) || s.series.length === 0;
+    });
+    if (!needCharts.length) return;
+    for (var i = 0; i < needCharts.length; i++) {
+      var s = needCharts[i];
+      var card = gridEl.querySelector('[data-code="' + s.code + '"]');
+      var prevValue = s.current;
+      try {
+        var res = await window.pywebview.api.get_snapshot(s.code);
+        applySnapshot(s, res);
+        if (card) updateCardInPlace(card, s, prevValue);
+      } catch (e) { /* ignore chart-only failures */ }
+    }
+    updateSummary();
+  }
+
+  function restartPollTimer() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = null;
+    if (POLL_MS > 0) pollTimer = setInterval(refreshAll, POLL_MS);
+  }
+
+  async function manualRefresh() {
+    if (refreshInFlight) return;
+    refreshInFlight = true;
+    refreshBtnEl.disabled = true;
+    refreshBtnEl.classList.add("spinning");
+    try {
+      await refreshAll();
+    } finally {
+      refreshBtnEl.disabled = false;
+      refreshBtnEl.classList.remove("spinning");
+      refreshInFlight = false;
+      restartPollTimer();
+    }
+  }
+
+  function persistSettings() {
+    if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.save_settings) return;
+    window.pywebview.api.save_settings({ pollMs: POLL_MS });
+  }
+
+  pollSelectEl.addEventListener("change", function () {
+    POLL_MS = parseInt(pollSelectEl.value, 10) || 0;
+    restartPollTimer();
+    persistSettings();
+  });
+
+  refreshBtnEl.addEventListener("click", manualRefresh);
+
+  function closeSuggestions() {
+    suggEl.hidden = true;
+    searchEl.setAttribute("aria-expanded", "false");
+    activeIndex = -1;
+  }
+
+  function renderSuggestions(matches) {
+    suggEl.innerHTML = "";
+    if (matches.length === 0) {
+      var e = document.createElement("div");
+      e.className = "sugg-empty";
+      e.textContent = "一致する銘柄が見つかりません";
+      suggEl.appendChild(e);
+    } else {
+      matches.slice(0, 8).forEach(function (m) {
+        var item = document.createElement("div");
+        item.className = "sugg-item";
+        item.setAttribute("role", "option");
+        item.dataset.code = m.code;
+        item.innerHTML = '<span class="sc">' + m.code + '</span><span>' + m.name + '</span>';
+        item.addEventListener("mousedown", function (ev) { ev.preventDefault(); addStock(m.code); });
+        suggEl.appendChild(item);
+      });
+    }
+    suggEl.hidden = false;
+    searchEl.setAttribute("aria-expanded", "true");
+  }
+
+  async function addStock(code) {
+    var def = MOCK_STOCKS.filter(function (m) { return m.code === code; })[0];
+    if (!def || findStock(code)) return;
+    var stock = makePlaceholder(def);
+    watchlist.push(stock);
+    render();
+    searchEl.value = "";
+    closeSuggestions();
+    searchEl.focus();
+
+    try {
+      var res = await window.pywebview.api.get_snapshot(code);
+      applySnapshot(stock, res);
+    } catch (e) {
+      stock.loading = false;
+      stock.error = "取得に失敗しました";
+    }
+    var card = gridEl.querySelector('[data-code="' + code + '"]');
+    if (card) { updateCardInPlace(card, stock, null); }
+    updateSummary();
+  }
+
+  searchEl.addEventListener("input", function () {
+    var q = searchEl.value.trim();
+    if (!q) { closeSuggestions(); return; }
+    var registered = watchlist.map(function (s) { return s.code; });
+    var matches = MOCK_STOCKS.filter(function (m) {
+      if (registered.indexOf(m.code) !== -1) return false;
+      return m.code.indexOf(q) !== -1 || m.name.indexOf(q) !== -1;
+    });
+    renderSuggestions(matches);
+  });
+
+  searchEl.addEventListener("keydown", function (ev) {
+    var items = suggEl.querySelectorAll(".sugg-item");
+    if (suggEl.hidden || items.length === 0) return;
+    if (ev.key === "ArrowDown") {
+      ev.preventDefault();
+      activeIndex = Math.min(activeIndex + 1, items.length - 1);
+      items.forEach(function (it, i) { it.classList.toggle("active", i === activeIndex); });
+    } else if (ev.key === "ArrowUp") {
+      ev.preventDefault();
+      activeIndex = Math.max(activeIndex - 1, 0);
+      items.forEach(function (it, i) { it.classList.toggle("active", i === activeIndex); });
+    } else if (ev.key === "Enter") {
+      ev.preventDefault();
+      var target = items[activeIndex] || items[0];
+      addStock(target.dataset.code);
+    } else if (ev.key === "Escape") {
+      closeSuggestions();
+    }
+  });
+
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest(".search-wrap")) closeSuggestions();
+  });
+
+  window.addEventListener("resize", function () {
+    watchlist.forEach(function (s) {
+      var card = gridEl.querySelector('[data-code="' + s.code + '"]');
+      if (card) renderChart(card, s);
+    });
+  });
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms);
+      promise.then(
+        function (v) { if (!done) { done = true; clearTimeout(timer); resolve(v); } },
+        function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } }
+      );
+    });
+  }
+
+  async function loadInitialCodes() {
+    try {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.load_watchlist) {
+        var saved = await withTimeout(window.pywebview.api.load_watchlist(), 4000);
+        if (Array.isArray(saved)) return saved;
+      }
+    } catch (e) { /* fall through to defaults */ }
+    return DEFAULT_CODES;
+  }
+
+  async function loadSavedPollMs() {
+    try {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.load_settings) {
+        var settings = await withTimeout(window.pywebview.api.load_settings(), 4000);
+        if (settings && typeof settings.pollMs === "number") return settings.pollMs;
+      }
+    } catch (e) { /* fall through to default */ }
+    return DEFAULT_POLL_MS;
+  }
+
+  async function bootstrap() {
+    try {
+      var initialCodes = await loadInitialCodes();
+      initialCodes.forEach(function (code) {
+        var def = MOCK_STOCKS.filter(function (m) { return m.code === code; })[0] || { code: code, name: code, market: "" };
+        watchlist.push(makePlaceholder(def));
+      });
+    } catch (e) { /* keep going with whatever was pushed, even if empty */ }
+
+    render();
+
+    POLL_MS = await loadSavedPollMs();
+    if (pollSelectEl.querySelector('option[value="' + POLL_MS + '"]')) {
+      pollSelectEl.value = String(POLL_MS);
+    } else {
+      POLL_MS = DEFAULT_POLL_MS;
+      pollSelectEl.value = String(DEFAULT_POLL_MS);
+    }
+
+    try {
+      await refreshAll();
+      await ensureInitialCharts();
+    } catch (e) { /* first refresh failed: cards stay in their placeholder/error state */ }
+
+    restartPollTimer();
+  }
+
+  // pywebviewready does not reliably fire on every launch (observed to silently
+  // never fire on repeat runs), so poll for window.pywebview as a fallback
+  // instead of trusting the event alone.
+  function whenPywebviewReady(callback) {
+    var fired = false;
+    function fire() {
+      if (fired) return;
+      fired = true;
+      callback();
+    }
+    if (window.pywebview && window.pywebview.api) { fire(); return; }
+    document.addEventListener("pywebviewready", fire, { once: true });
+    var attempts = 0;
+    var poll = setInterval(function () {
+      attempts++;
+      if (window.pywebview && window.pywebview.api) {
+        clearInterval(poll);
+        fire();
+      } else if (attempts > 100) {
+        clearInterval(poll);
+        fire();
+      }
+    }, 100);
+  }
+
+  whenPywebviewReady(bootstrap);
+})();
+</script>
