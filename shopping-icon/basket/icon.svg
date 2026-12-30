@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF5CC"/><stop offset="1" stop-color="#FFDB7A"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <path d="M760 270 l12 28 28 12 -28 12 -12 28 -12 -28 -28 -12 28 -12z" fill="#fff" opacity=".9"/>
+  <circle cx="262" cy="320" r="14" fill="#fff" opacity=".9"/>
+  <!-- handle -->
+  <path d="M330 500 C330 250 694 250 694 500" fill="none" stroke="#B9763C" stroke-width="34" stroke-linecap="round"/>
+  <!-- produce -->
+  <circle cx="420" cy="470" r="70" fill="#FF6B6B"/>
+  <path d="M396 404 l24 22 24 -22 -12 30 h-24z" fill="#4DB35B"/>
+  <ellipse cx="530" cy="440" rx="54" ry="90" fill="#9ADE7B" transform="rotate(15 530 440)"/>
+  <path d="M530 360 L530 520" stroke="#6BBF59" stroke-width="10" transform="rotate(15 530 440)"/>
+  <circle cx="618" cy="480" r="60" fill="#FFA94D"/>
+  <circle cx="600" cy="462" r="12" fill="#fff" opacity=".5"/>
+  <!-- basket -->
+  <path d="M286 490 H738 Q756 490 752 508 L706 760 Q700 790 670 790 H354 Q324 790 318 760 L272 508 Q268 490 286 490Z" fill="#E3A35F"/>
+  <rect x="270" y="486" width="484" height="52" rx="26" fill="#C9874A"/>
+  <path d="M300 600 H724 M312 700 H712" stroke="#CF8E50" stroke-width="10" opacity=".6"/>
+  <!-- face -->
+  <ellipse cx="446" cy="640" rx="23" ry="30" fill="#4A3428"/>
+  <ellipse cx="578" cy="640" rx="23" ry="30" fill="#4A3428"/>
+  <circle cx="454" cy="628" r="8" fill="#fff"/><circle cx="586" cy="628" r="8" fill="#fff"/>
+  <ellipse cx="398" cy="698" rx="34" ry="20" fill="#FF7F9E" opacity=".7"/>
+  <ellipse cx="626" cy="698" rx="34" ry="20" fill="#FF7F9E" opacity=".7"/>
+  <path d="M482 690 Q512 724 542 690" fill="none" stroke="#4A3428" stroke-width="12" stroke-linecap="round"/>
+</svg>
