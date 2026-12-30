@@ -1,4 +1,6 @@
-# 買い物リスト アプリアイコン（3案）
+# 買い物リスト アプリアイコン
+
+**採用：B案 カート（`cart/`）**。アプリに入れるのは `cart/` の中身です。
 
 `preview.png` で見比べられます。A: `bag/`（紙袋・ピンク） / B: `cart/`（カート・ミント） / C: `basket/`（かご・イエロー）
 
@@ -30,8 +32,8 @@ manifest.webmanifest：
   "short_name": "買い物リスト",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFE4EA",
-  "theme_color": "#FFB8C9",
+  "background_color": "#D8F6EA",
+  "theme_color": "#A3E4CB",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
@@ -39,6 +41,6 @@ manifest.webmanifest：
   ]
 }
 ```
-色はA案のもの。B案なら `#D8F6EA` / `#A3E4CB`、C案なら `#FFF5CC` / `#FFDB7A`。
+色はカート案（ミント）に合わせています。
 
 ※ すでにホーム画面に追加済みの端末は、一度削除して追加し直さないとアイコンが変わらないことがあります。
